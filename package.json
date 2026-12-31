@@ -1,0 +1,36 @@
+{
+  "name": "bounded-media-prefetch",
+  "version": "0.1.0",
+  "description": "Dependency-free, session-scoped audio prefetch with explicit lifetime and byte limits",
+  "type": "module",
+  "exports": "./src/index.js",
+  "main": "./src/index.js",
+  "files": [
+    "src",
+    "examples",
+    "README.md",
+    "README.ru.md",
+    "LICENSE",
+    "NOTICE.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "example": "node examples/local-demo.mjs"
+  },
+  "keywords": [
+    "audio",
+    "prefetch",
+    "queue",
+    "stream",
+    "memory",
+    "browser"
+  ],
+  "license": "MIT",
+  "author": "ZARAFA"
+}
