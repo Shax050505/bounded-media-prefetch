@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Bounded media prefetch: local example</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font:1rem system-ui;max-width:48rem;margin:auto;padding:2rem}button{padding:.7rem 1rem;margin:.5rem}pre{white-space:pre-wrap}audio{display:block;width:100%}</style>
+<h1>Bounded media prefetch</h1>
+<p>Three generated silent WAV fixtures; no remote audio or account required. The first starts directly, the next two are prefetched in memory.</p>
+<button id="start">Start</button><button id="stop">Stop and release cache</button>
+<audio id="player" controls></audio><pre id="status">Ready</pre>
+<script type="module">
+import {createMediaPrefetch} from '../src/index.js';
+const player = document.querySelector('#player'),status=document.querySelector('#status');
+const urls=[1,2,3].map(n=>new URL('silent-'+n+'.wav',location.href).href);
+let q=null, cursor=0, generation=0, currentURL=null;
+function stop(){
+  generation++;player.pause();player.removeAttribute('src');player.load();q?.close();q=null;currentURL=null;
+  status.textContent+='\nReleased';
+}
+async function play(g){
+  if(g!==generation||!q)return;
+  if(cursor===urls.length){stop();status.textContent+='\nComplete';return;}
+  const url=urls[cursor],prepared=cursor===0?null:await q.get(url);
+  if(g!==generation||!q)return;
+  player.src=prepared||url;currentURL=url;
+  // src replacement releases the previous media before its URL may be revoked.
+  try{
+    const playing=player.play();
+    q.warm(urls.slice(cursor+1),{retain:[currentURL]});
+    await playing;
+    if(g===generation)status.textContent+='\nClip '+(cursor+1)+' '+(prepared?'prefetched':'direct');
+  }catch(error){
+    if(g!==generation)return;
+    if(prepared){
+      try{player.src=url;await player.play();status.textContent+='\nSame-URL fallback';return}catch{}
+    }
+    status.textContent+='\nPlayback failed';stop();
+  }
+}
+document.querySelector('#start').onclick=()=>{stop();status.textContent='Starting';cursor=0;q=createMediaPrefetch();play(generation);};
+document.querySelector('#stop').onclick=stop;
+player.addEventListener('ended',()=>{if(q){cursor++;play(generation);}});
+</script>
+</html>
